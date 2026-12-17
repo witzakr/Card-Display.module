@@ -1,0 +1,46 @@
+/* QCM motion: every transition. Load last.
+
+   1. Tokens  2. Card hover  3. Reduced motion */
+
+
+/* ===== 1. Tokens ===== */
+
+.qcm.qcm {
+  --qcm-hover-scale: 1.03; /* the "Hover growth" field overrides it */
+  --qcm-hover-duration: 0.35s;
+  --qcm-hover-ease: var(--pb-ease-soft, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+
+/* ===== 2. Card hover ===== */
+
+.qcm.qcm {
+  @media (hover: hover) {
+    .qcm__card--hover {
+      transform-origin: center bottom;
+      transition: scale var(--qcm-hover-duration) var(--qcm-hover-ease);
+    }
+
+    /* stays above its neighbours */
+    .qcm__card--hover:hover {
+      z-index: 1;
+      scale: var(--qcm-hover-scale);
+    }
+  }
+}
+
+
+/* ===== 3. Reduced motion ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .qcm.qcm {
+    /* on the card, as the field sets the root inline */
+    .qcm__card { --qcm-hover-scale: 1; }
+
+    & *,
+    & *::before,
+    & *::after {
+      transition: none !important;
+    }
+  }
+}

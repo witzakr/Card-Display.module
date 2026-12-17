@@ -1,0 +1,180 @@
+{#-
+  QCM: Quote card module, 1 to 3 cards.
+  1. Helpers  2. Parts  3. Settings  4. Markup
+-#}
+
+{% require_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+{% end_require_head %}
+
+
+{#- ===== 1. Helpers ===== -#}
+
+{#- colour field to hex, or rgba with opacity -#}
+{% macro qcm_colour(field) -%}
+  {%- if field and field.color -%}
+    {%- if field.opacity is number and field.opacity < 100 -%}
+      rgba({{ field.color|convert_rgb }}, {{ field.opacity / 100 }})
+    {%- else -%}
+      {{ field.color }}
+    {%- endif -%}
+  {%- endif -%}
+{%- endmacro %}
+
+{#- link field to href, target and rel -#}
+{% macro qcm_link_attrs(link) -%}
+  {%- set href = link.url.href -%}
+  {%- if link.url.type == "EMAIL_ADDRESS" and "mailto:" not in href %}{% set href = "mailto:" ~ href %}{% endif -%}
+  {%- if link.url.type == "PHONE_NUMBER" and "tel:" not in href %}{% set href = "tel:" ~ href %}{% endif -%}
+  {%- set rel = [] -%}
+  {%- if link.open_in_new_tab %}{% do rel.append("noopener") %}{% endif -%}
+  {%- if link.no_follow %}{% do rel.append("nofollow") %}{% endif -%}
+  href="{{ href|escape_url }}"
+  {%- if link.open_in_new_tab %} target="_blank"{% endif -%}
+  {%- if rel %} rel="{{ rel|join(' ')|escape_attr }}"{% endif -%}
+{%- endmacro %}
+
+{#- image field to img, sizes only when known -#}
+{% macro qcm_image(image, class_name, alt) -%}
+  {%- set width = image.max_width if image.size_type == "auto_custom_max" else image.width -%}
+  {%- set height = image.max_height if image.size_type == "auto_custom_max" else image.height -%}
+  <img class="{{ class_name }}" src="{{ image.src|escape_url }}" alt="{{ (alt or '')|escape_attr }}"
+    {%- if width %} width="{{ width|int }}"{% endif -%}
+    {%- if height %} height="{{ height|int }}"{% endif -%}
+    {%- if image.loading and image.loading != "disabled" %} loading="{{ image.loading|escape_attr }}"{% endif %} decoding="async">
+{%- endmacro %}
+
+
+{#- ===== 2. Parts ===== -#}
+
+{#- one card -#}
+{% macro qcm_card(card, options) -%}
+  {%- set txt = card.text_content or {} -%}
+  {%- set btn = card.button or {} -%}
+  {%- set logo = card.logo_img -%}
+  {%- set top = card.display_logo_or_headline or "logo" -%}
+  {%- set has_logo = top in ["logo", "both"] and logo and logo.src -%}
+  {%- set has_headline = top in ["headline", "both"] and txt.headline_text -%}
+  {%- set has_person = txt.title_text or txt.subtitle_text or (txt.avatar and txt.avatar.src) -%}
+  {#- a button needs text and a link -#}
+  {%- set has_button = btn.show and btn.button_text and btn.link and btn.link.url and btn.link.url.href -%}
+  {%- set headline_tag = txt.headline_level if txt.headline_level in ["h2", "h3", "h4", "p"] else "h2" -%}
+  {#- side by side only with a logo or headline -#}
+  {%- set split = options.side and (has_logo or has_headline) -%}
+
+  <div class="qcm__cell">
+    <div class="qcm__card{% if options.hover %} qcm__card--hover{% endif %}{% if split %} qcm__card--split{% endif %}">
+
+      {% if has_logo or has_headline %}
+        <div class="qcm__lede">
+          {% if has_logo %}{{ qcm_image(logo, "qcm__logo", logo.alt) }}{% endif %}
+          {% if has_headline %}<{{ headline_tag }} class="qcm__headline">{{ txt.headline_text|escape_html }}</{{ headline_tag }}>{% endif %}
+        </div>
+      {% endif %}
+
+      <figure class="qcm__main">
+        {#- rich text, formatted in the editor -#}
+        {% if txt.paragraph_text %}<blockquote class="qcm__quote">{{ txt.paragraph_text }}</blockquote>{% endif %}
+
+        {% if has_person %}
+          <figcaption class="qcm__person">
+            {#- decorative, the name is read out -#}
+            {% if txt.avatar and txt.avatar.src %}
+              <img class="qcm__avatar" src="{{ txt.avatar.src|escape_url }}" alt="" loading="lazy" decoding="async">
+            {% endif %}
+            {% if txt.title_text or txt.subtitle_text %}
+              <div class="qcm__byline">
+                {% if txt.title_text %}<p class="qcm__name">{{ txt.title_text|escape_html }}</p>{% endif %}
+                {% if txt.subtitle_text %}<p class="qcm__role">{{ txt.subtitle_text|escape_html }}</p>{% endif %}
+              </div>
+            {% endif %}
+          </figcaption>
+        {% endif %}
+      </figure>
+
+      {% if has_button %}
+        <a class="qcm__button pb-button" {{ qcm_link_attrs(btn.link) }}>{{ btn.button_text|escape_html }}</a>
+      {% endif %}
+
+    </div>
+  </div>
+{%- endmacro %}
+
+
+{#- ===== 3. Settings ===== -#}
+
+{% set cards = module.cards or [] %}
+{% set card_style = module.card_style or {} %}
+{% set layout = card_style.card_layout or {} %}
+{% set arrangement = layout.arrangement or {} %}
+{% set surface = layout.card_style or {} %}
+{% set text_colours = layout.card_text_style or {} %}
+{% set button_style = module.button_style or {} %}
+{% set type_sizes = module.typography or {} %}
+
+{% set options = {
+  "side": arrangement.orientation == "side",
+  "hover": card_style.hover_animation
+} %}
+
+{#- colour fields to custom properties -#}
+{% set qcm_colours = [
+  ["--qcm-card-bg",           surface.card_background_color],
+  ["--qcm-shadow-color",      surface.shadow_color],
+  ["--qcm-headline-color",    text_colours.headline_text_color],
+  ["--qcm-title-color",       text_colours.card_title_text_color],
+  ["--qcm-subtitle-color",    text_colours.card_subtitle_text_color],
+  ["--qcm-button-bg",         button_style.bg],
+  ["--qcm-button-text",       button_style.text],
+  ["--qcm-button-hover-bg",   button_style.hover_bg],
+  ["--qcm-button-hover-text", button_style.hover_text],
+  ["--qcm-button-shadow",     button_style.shadow_color],
+  ["--qcm-focus-color",       button_style.focus_color]
+] %}
+
+{#- number fields to custom properties, 0 counts -#}
+{% set qcm_sizes = [
+  ["--qcm-max-width",       surface.card_width],
+  ["--qcm-pad",             surface.card_padding],
+  ["--qcm-radius",          surface.card_radius],
+  ["--qcm-shadow-depth",    surface.shadow_depth],
+  ["--qcm-avatar-size",     arrangement.avatar_size],
+  ["--qcm-headline-size",   type_sizes.headline_size],
+  ["--qcm-title-size",      type_sizes.title_size],
+  ["--qcm-subtitle-size",   type_sizes.subtitle_size],
+  ["--qcm-button-offset",   button_style.shadow_depth],
+  ["--qcm-button-radius",   button_style.radius],
+  ["--qcm-button-size",     button_style.size]
+] %}
+
+{% set qcm_style = [] %}
+{% for spec in qcm_colours %}
+  {% set value = qcm_colour(spec[1])|trim %}
+  {% if value %}{% do qcm_style.append(spec[0] ~ ": " ~ value) %}{% endif %}
+{% endfor %}
+{% for spec in qcm_sizes %}
+  {% if spec[1] is number %}{% do qcm_style.append(spec[0] ~ ": " ~ spec[1] ~ "px") %}{% endif %}
+{% endfor %}
+{#- shadow off wins over its depth -#}
+{% if surface.show_shadow is defined and not surface.show_shadow %}{% do qcm_style.append("--qcm-shadow-depth: 0px") %}{% endif %}
+{% if card_style.hover_scale is number %}{% do qcm_style.append("--qcm-hover-scale: " ~ card_style.hover_scale / 100) %}{% endif %}
+
+{#- modifiers on the root -#}
+{% set qcm_class = ["qcm", "pb", "qcm--count-" ~ cards|length] %}
+{% if options.side %}{% do qcm_class.append("qcm--side") %}{% endif %}
+{% if arrangement.align == "center" %}{% do qcm_class.append("qcm--center") %}{% endif %}
+{% if arrangement.width_mode == "fill" %}{% do qcm_class.append("qcm--fill") %}{% endif %}
+
+
+{#- ===== 4. Markup ===== -#}
+
+{% if cards %}
+  <div class="{{ qcm_class|join(' ') }}" id="{{ name }}-qcm"
+    {%- if qcm_style %} style="{{ qcm_style|join('; ')|escape_attr }}"{% endif %}>
+    <div class="qcm__row">
+      {% for card in cards %}{{ qcm_card(card, options) }}{% endfor %}
+    </div>
+  </div>
+{% endif %}
