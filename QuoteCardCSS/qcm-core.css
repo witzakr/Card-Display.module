@@ -35,11 +35,9 @@
   --qcm-button-radius: 8px;
   --qcm-button-offset: 5px;
 
-  /* Spacing */
+  /* Type and spacing */
   --qcm-font: var(--pb-font, "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif);
   --qcm-gap: 20px;
-  --qcm-gap-tight: 4px;
-  --qcm-lede-gap: 12px;
   --qcm-row-gap: 28px; /* room for the shadow */
 
   container: qcm / inline-size;
@@ -123,7 +121,7 @@
     inline-size: 100%;
   }
 
-  .qcm__lede { gap: var(--qcm-lede-gap); }
+  .qcm__lede { gap: 12px; }
 
   .qcm__main {
     flex: 1 1 auto;
@@ -165,10 +163,7 @@
 
 .qcm.qcm {
   /* height follows the width */
-  .qcm__logo {
-    max-inline-size: 100%;
-    block-size: auto;
-  }
+  .qcm__logo { block-size: auto; }
 
   .qcm__headline {
     color: var(--qcm-headline-color);
@@ -220,7 +215,7 @@
   .qcm__byline {
     display: flex;
     flex-direction: column;
-    gap: var(--qcm-gap-tight);
+    gap: 4px;
   }
 
   .qcm__name {
@@ -238,8 +233,11 @@
     overflow-wrap: break-word;
   }
 
-  /* focus ring colour from the button settings */
-  .qcm__card a:focus-visible { outline-color: var(--qcm-focus-color); }
+  /* focus ring for every link, colour from the button settings */
+  .qcm__card a:focus-visible {
+    outline: 3px solid var(--qcm-focus-color);
+    outline-offset: 3px;
+  }
 }
 
 
@@ -255,11 +253,6 @@
     --pb-button-radius: var(--qcm-button-radius);
     --pb-button-offset: var(--qcm-button-offset);
     margin-block-start: auto;
-  }
-
-  & a.qcm__button:focus-visible {
-    outline: 3px solid var(--qcm-focus-color);
-    outline-offset: 3px;
   }
 
   @media (hover: hover) {

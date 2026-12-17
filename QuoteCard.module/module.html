@@ -25,13 +25,10 @@
 
 {#- link field to href, target and rel -#}
 {% macro qcm_link_attrs(link) -%}
-  {%- set href = link.url.href -%}
-  {%- if link.url.type == "EMAIL_ADDRESS" and "mailto:" not in href %}{% set href = "mailto:" ~ href %}{% endif -%}
-  {%- if link.url.type == "PHONE_NUMBER" and "tel:" not in href %}{% set href = "tel:" ~ href %}{% endif -%}
   {%- set rel = [] -%}
   {%- if link.open_in_new_tab %}{% do rel.append("noopener") %}{% endif -%}
   {%- if link.no_follow %}{% do rel.append("nofollow") %}{% endif -%}
-  href="{{ href|escape_url }}"
+  href="{{ link.url.href|escape_url }}"
   {%- if link.open_in_new_tab %} target="_blank"{% endif -%}
   {%- if rel %} rel="{{ rel|join(' ')|escape_attr }}"{% endif -%}
 {%- endmacro %}
@@ -134,12 +131,15 @@
   ["--qcm-focus-color",       button_style.focus_color]
 ] %}
 
+{#- shadow off means no depth -#}
+{% set shadow_depth = 0 if surface.show_shadow is defined and not surface.show_shadow else surface.shadow_depth %}
+
 {#- number fields to custom properties, 0 counts -#}
 {% set qcm_sizes = [
   ["--qcm-max-width",       surface.card_width],
   ["--qcm-pad",             surface.card_padding],
   ["--qcm-radius",          surface.card_radius],
-  ["--qcm-shadow-depth",    surface.shadow_depth],
+  ["--qcm-shadow-depth",    shadow_depth],
   ["--qcm-avatar-size",     arrangement.avatar_size],
   ["--qcm-headline-size",   type_sizes.headline_size],
   ["--qcm-title-size",      type_sizes.title_size],
@@ -157,8 +157,6 @@
 {% for spec in qcm_sizes %}
   {% if spec[1] is number %}{% do qcm_style.append(spec[0] ~ ": " ~ spec[1] ~ "px") %}{% endif %}
 {% endfor %}
-{#- shadow off wins over its depth -#}
-{% if surface.show_shadow is defined and not surface.show_shadow %}{% do qcm_style.append("--qcm-shadow-depth: 0px") %}{% endif %}
 {% if card_style.hover_scale is number %}{% do qcm_style.append("--qcm-hover-scale: " ~ card_style.hover_scale / 100) %}{% endif %}
 
 {#- modifiers on the root -#}

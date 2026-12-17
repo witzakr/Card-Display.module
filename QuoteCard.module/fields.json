@@ -119,7 +119,7 @@
             "label": "Quote",
             "help_text": "The quote. Bold, links and lists are kept.",
             "type": "richtext",
-            "default": "<p>\"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\"</p>"
+            "default": "<p>\"Add a short quote from a customer here, in their own words.\"</p>"
           },
           {
             "id": "cards.text_content.title_text",
@@ -188,10 +188,8 @@
               "EXTERNAL",
               "CONTENT",
               "FILE",
-              "EMAIL_ADDRESS",
               "BLOG",
-              "CALL_TO_ACTION",
-              "PHONE_NUMBER"
+              "CALL_TO_ACTION"
             ],
             "default": {
               "url": {
@@ -222,7 +220,7 @@
         "text_content": {
           "headline_text": "Hello world",
           "headline_level": "h2",
-          "paragraph_text": "<p>\"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\"</p>",
+          "paragraph_text": "<p>\"Add a short quote from a customer here, in their own words.\"</p>",
           "title_text": "John Smith",
           "subtitle_text": "CEO of a Company",
           "avatar": {
