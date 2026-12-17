@@ -1,0 +1,279 @@
+/* QCM core: layout and looks. Load after proba-base.css.
+   Field values arrive as custom properties on the root.
+
+   1. Tokens  2. Base  3. Card  4. Logo and headline  5. Quote and person
+   6. Button  7. Narrow card  8. More contrast  9. Forced colours */
+
+
+/* ===== 1. Tokens ===== */
+
+.qcm.qcm {
+  /* Colours, set by the colour fields */
+  --qcm-text: var(--pb-ink, #111111);
+  --qcm-card-bg: var(--pb-white, #FFFFFF);
+  --qcm-shadow-color: var(--pb-teal, #35B28D);
+  --qcm-headline-color: #1A1A1A;
+  --qcm-title-color: #1A1A1A;
+  --qcm-subtitle-color: #6F6F6F;
+  --qcm-button-bg: var(--pb-green, #C3F73A);
+  --qcm-button-text: #101913;
+  --qcm-button-hover-bg: var(--pb-teal, #35B28D);
+  --qcm-button-hover-text: var(--pb-ink, #111111);
+  --qcm-button-shadow: var(--pb-teal, #35B28D);
+  --qcm-focus-color: var(--pb-forest, #1D624D);
+
+  /* Sizes, set by the number fields */
+  --qcm-max-width: 800px;
+  --qcm-pad: 32px;
+  --qcm-radius: 20px;
+  --qcm-shadow-depth: 10px;
+  --qcm-avatar-size: 56px;
+  --qcm-headline-size: 26px;
+  --qcm-title-size: 18px;
+  --qcm-subtitle-size: 15px;
+  --qcm-button-size: 15px;
+  --qcm-button-radius: 8px;
+  --qcm-button-offset: 5px;
+
+  /* Type and spacing */
+  --qcm-font: var(--pb-font, "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif);
+  --qcm-gap: 20px;
+
+  display: block;
+  isolation: isolate;
+  inline-size: 100%;
+  color: var(--qcm-text);
+  font-family: var(--qcm-font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ===== 2. Base: capped and centred, or the full column ===== */
+
+.qcm.qcm {
+  /* hidden always wins */
+  &[hidden],
+  &.qcm [hidden] {
+    display: none;
+  }
+
+  .qcm__frame {
+    container: qcm-card / inline-size;
+    display: flex;
+    max-inline-size: var(--qcm-max-width);
+    margin-inline: auto;
+  }
+
+  &.qcm--fill .qcm__frame { max-inline-size: none; }
+}
+
+
+/* ===== 3. Card ===== */
+
+.qcm.qcm {
+  .qcm__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--qcm-gap);
+    inline-size: 100%;
+    padding: var(--qcm-pad);
+    border-radius: var(--qcm-radius);
+    background: var(--qcm-card-bg);
+    box-shadow: 0 var(--qcm-shadow-depth) 0 0 var(--qcm-shadow-color);
+  }
+
+  :is(.qcm__lede, .qcm__main) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  .qcm__lede { gap: 12px; }
+
+  .qcm__main {
+    flex: 1 1 auto;
+    gap: var(--qcm-gap);
+  }
+
+  /* side by side, only with a logo or headline */
+  @container qcm-card (width >= 560px) {
+    .qcm__card--split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr);
+      grid-template-areas:
+        "lede main"
+        "lede button";
+      align-items: start;
+    }
+
+    .qcm__card--split .qcm__lede { grid-area: lede; }
+    .qcm__card--split .qcm__main { grid-area: main; }
+    .qcm__card--split .qcm__button {
+      grid-area: button;
+      justify-self: start;
+    }
+  }
+
+  &.qcm--center .qcm__card,
+  &.qcm--center :is(.qcm__lede, .qcm__main) {
+    align-items: center;
+    text-align: center;
+  }
+
+  &.qcm--center .qcm__person { justify-content: center; }
+
+  &.qcm--center .qcm__card--split .qcm__button { justify-self: center; }
+}
+
+
+/* ===== 4. Logo and headline ===== */
+
+.qcm.qcm {
+  /* height follows the width */
+  .qcm__logo { block-size: auto; }
+
+  .qcm__headline {
+    color: var(--qcm-headline-color);
+    font-size: var(--qcm-headline-size);
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+}
+
+
+/* ===== 5. Quote and person ===== */
+
+.qcm.qcm {
+  .qcm__quote {
+    line-height: 1.6;
+    overflow-wrap: break-word;
+
+    /* rich text styles the base reset removes */
+    & > * + * { margin-block-start: 0.75em; }
+
+    & :is(ul, ol) { padding-inline-start: 1.25em; }
+    & ul > li { list-style: disc; }
+    & ol > li { list-style: decimal; }
+
+    & a {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .qcm__person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+
+  .qcm__avatar {
+    flex: none;
+    inline-size: var(--qcm-avatar-size);
+    block-size: var(--qcm-avatar-size);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .qcm__byline {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .qcm__name {
+    color: var(--qcm-title-color);
+    font-size: var(--qcm-title-size);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .qcm__role {
+    color: var(--qcm-subtitle-color);
+    font-size: var(--qcm-subtitle-size);
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+
+  /* focus ring for every link, colour from the button settings */
+  .qcm__card a:focus-visible {
+    outline: 3px solid var(--qcm-focus-color);
+    outline-offset: 3px;
+  }
+}
+
+
+/* ===== 6. Button: .pb-button with its own hover colour ===== */
+
+.qcm.qcm {
+  .qcm__button {
+    --pb-button-bg: var(--qcm-button-bg);
+    --pb-button-text: var(--qcm-button-text);
+    --pb-button-accent: var(--qcm-button-shadow);
+    --pb-button-hover-text: var(--qcm-button-hover-text);
+    --pb-button-size: var(--qcm-button-size);
+    --pb-button-radius: var(--qcm-button-radius);
+    --pb-button-offset: var(--qcm-button-offset);
+    margin-block-start: auto;
+  }
+
+  @media (hover: hover) {
+    & a.qcm__button:hover { background: var(--qcm-button-hover-bg); }
+  }
+}
+
+
+/* ===== 7. Narrow card ===== */
+
+.qcm.qcm {
+  @container qcm-card (width <= 600px) {
+    .qcm__card {
+      --qcm-pad: 24px;
+      --qcm-gap: 16px;
+      --qcm-headline-size: 22px;
+      --qcm-title-size: 17px;
+    }
+  }
+
+  @container qcm-card (width <= 380px) {
+    .qcm__card {
+      --qcm-pad: 18px;
+      --qcm-radius: 14px;
+      --qcm-shadow-depth: 6px;
+      --qcm-headline-size: 20px;
+      --qcm-avatar-size: 44px;
+    }
+  }
+}
+
+
+/* ===== 8. More contrast ===== */
+
+@media (prefers-contrast: more) {
+  .qcm.qcm {
+    .qcm__role { color: var(--qcm-title-color); }
+
+    .qcm__quote a { text-decoration-thickness: 2px; }
+  }
+}
+
+
+/* ===== 9. Forced colours ===== */
+
+@media (forced-colors: active) {
+  .qcm.qcm {
+    .qcm__card { border: 1px solid CanvasText; }
+  }
+}

@@ -1,260 +1,205 @@
 [
   {
-    "id": "cards",
-    "name": "cards",
-    "label": "Cards",
-    "help_text": "Up to 3 cards. They sit side by side on wide screens.",
-    "type": "group",
-    "expanded": true,
-    "occurrence": {
-      "min": 1,
-      "max": 3,
-      "default": 1,
-      "sorting_label_field": "cards.text_content.title_text"
-    },
-    "children": [
-      {
-        "id": "cards.display_logo_or_headline",
-        "name": "display_logo_or_headline",
-        "label": "Show at the top",
-        "help_text": "What shows at the top of the card.",
-        "type": "choice",
-        "display": "radio",
-        "default": "logo",
-        "choices": [
-          [
-            "logo",
-            "A logo"
-          ],
-          [
-            "headline",
-            "A headline"
-          ],
-          [
-            "both",
-            "Logo and headline"
-          ]
-        ]
-      },
-      {
-        "id": "cards.logo_img",
-        "name": "logo_img",
-        "label": "Logo",
-        "help_text": "Use the company name as alt text.",
-        "type": "image",
-        "responsive": true,
-        "resizable": true,
-        "show_loading": false,
-        "visibility": {
-          "controlling_field_path": "cards.display_logo_or_headline",
-          "operator": "MATCHES_REGEX",
-          "controlling_value_regex": "logo|both"
-        },
-        "default": {
-          "size_type": "auto_custom_max",
-          "src": "https://26908810.fs1.hubspotusercontent-eu1.net/hubfs/26908810/positive.webp",
-          "alt": "Company logo",
-          "loading": "lazy",
-          "width": 185,
-          "height": 52,
-          "max_width": 200,
-          "max_height": 56
-        }
-      },
-      {
-        "id": "cards.text_content",
-        "name": "text_content",
-        "label": "Text",
-        "type": "group",
-        "expanded": true,
-        "children": [
-          {
-            "id": "cards.text_content.headline_text",
-            "name": "headline_text",
-            "label": "Headline",
-            "help_text": "A few words.",
-            "type": "text",
-            "default": "Hello world",
-            "visibility": {
-              "controlling_field_path": "cards.display_logo_or_headline",
-              "operator": "MATCHES_REGEX",
-              "controlling_value_regex": "headline|both"
-            }
-          },
-          {
-            "id": "cards.text_content.headline_level",
-            "name": "headline_level",
-            "label": "Headline level",
-            "help_text": "Use Heading 3 if there is a Heading 2 above.",
-            "type": "choice",
-            "display": "select",
-            "default": "h2",
-            "choices": [
-              [
-                "h2",
-                "Heading 2"
-              ],
-              [
-                "h3",
-                "Heading 3"
-              ],
-              [
-                "h4",
-                "Heading 4"
-              ],
-              [
-                "p",
-                "Not a heading"
-              ]
-            ],
-            "visibility": {
-              "controlling_field_path": "cards.display_logo_or_headline",
-              "operator": "MATCHES_REGEX",
-              "controlling_value_regex": "headline|both"
-            }
-          },
-          {
-            "id": "cards.text_content.paragraph_text",
-            "name": "paragraph_text",
-            "label": "Quote",
-            "help_text": "The quote. Bold, links and lists are kept.",
-            "type": "richtext",
-            "default": "<p>\"Add a short quote from a customer here, in their own words.\"</p>"
-          },
-          {
-            "id": "cards.text_content.title_text",
-            "name": "title_text",
-            "label": "Name",
-            "help_text": "Name of the person. Leave empty to hide.",
-            "type": "text",
-            "default": "John Smith"
-          },
-          {
-            "id": "cards.text_content.subtitle_text",
-            "name": "subtitle_text",
-            "label": "Role",
-            "help_text": "Their role and company. Leave empty to hide.",
-            "type": "text",
-            "default": "CEO of a Company"
-          },
-          {
-            "id": "cards.text_content.avatar",
-            "name": "avatar",
-            "label": "Photo",
-            "help_text": "Optional. A square photo works best.",
-            "type": "image",
-            "responsive": false,
-            "resizable": false,
-            "default": {
-              "size_type": "auto",
-              "src": "",
-              "alt": "",
-              "loading": "lazy"
-            }
-          }
-        ]
-      },
-      {
-        "id": "cards.button",
-        "name": "button",
-        "label": "Button",
-        "type": "group",
-        "expanded": false,
-        "children": [
-          {
-            "id": "cards.button.show",
-            "name": "show",
-            "label": "Show a button",
-            "help_text": "The button only shows with text and a link.",
-            "type": "boolean",
-            "display": "toggle",
-            "default": false
-          },
-          {
-            "id": "cards.button.button_text",
-            "name": "button_text",
-            "label": "Button text",
-            "help_text": "1-3 words.",
-            "type": "text",
-            "default": "Read the story"
-          },
-          {
-            "id": "cards.button.link",
-            "name": "link",
-            "label": "Button link",
-            "help_text": "Where the button goes.",
-            "type": "link",
-            "supported_types": [
-              "EXTERNAL",
-              "CONTENT",
-              "FILE",
-              "BLOG",
-              "CALL_TO_ACTION"
-            ],
-            "default": {
-              "url": {
-                "content_id": null,
-                "type": "EXTERNAL",
-                "href": ""
-              },
-              "open_in_new_tab": false,
-              "no_follow": false
-            }
-          }
-        ]
-      }
-    ],
-    "default": [
-      {
-        "display_logo_or_headline": "logo",
-        "logo_img": {
-          "size_type": "auto_custom_max",
-          "src": "https://26908810.fs1.hubspotusercontent-eu1.net/hubfs/26908810/positive.webp",
-          "alt": "Company logo",
-          "loading": "lazy",
-          "width": 185,
-          "height": 52,
-          "max_width": 200,
-          "max_height": 56
-        },
-        "text_content": {
-          "headline_text": "Hello world",
-          "headline_level": "h2",
-          "paragraph_text": "<p>\"Add a short quote from a customer here, in their own words.\"</p>",
-          "title_text": "John Smith",
-          "subtitle_text": "CEO of a Company",
-          "avatar": {
-            "size_type": "auto",
-            "src": "",
-            "alt": "",
-            "loading": "lazy"
-          }
-        },
-        "button": {
-          "show": false,
-          "button_text": "Read the story",
-          "link": {
-            "url": {
-              "content_id": null,
-              "type": "EXTERNAL",
-              "href": ""
-            },
-            "open_in_new_tab": false,
-            "no_follow": false
-          }
-        }
-      }
+    "id": "554e76e3-f0b8-362c-539e-e27a00584be1",
+    "name": "display_logo_or_headline",
+    "label": "Show at the top",
+    "help_text": "What shows at the top of the card.",
+    "type": "choice",
+    "display": "radio",
+    "default": "logo",
+    "choices": [
+      [
+        "logo",
+        "A logo"
+      ],
+      [
+        "headline",
+        "A headline"
+      ],
+      [
+        "both",
+        "Logo and headline"
+      ]
     ]
   },
   {
-    "id": "card_style",
+    "id": "ed37bb23-ef26-06da-6855-620de222cee4",
+    "name": "logo_img",
+    "label": "Logo",
+    "help_text": "Use the company name as alt text.",
+    "type": "image",
+    "responsive": true,
+    "resizable": true,
+    "show_loading": false,
+    "visibility": {
+      "controlling_field_path": "display_logo_or_headline",
+      "operator": "MATCHES_REGEX",
+      "controlling_value_regex": "logo|both"
+    },
+    "default": {
+      "size_type": "auto_custom_max",
+      "src": "https://26908810.fs1.hubspotusercontent-eu1.net/hubfs/26908810/positive.webp",
+      "alt": "Company logo",
+      "loading": "lazy",
+      "width": 185,
+      "height": 52,
+      "max_width": 200,
+      "max_height": 56
+    }
+  },
+  {
+    "id": "3075b3d9-c8e7-8d0c-d127-04fd47dcb1c2",
+    "name": "text_content",
+    "label": "Text",
+    "type": "group",
+    "expanded": true,
+    "children": [
+      {
+        "id": "e4e9c607-c5d1-b30f-35ac-dbded3c66aab",
+        "name": "headline_text",
+        "label": "Headline",
+        "help_text": "A few words.",
+        "type": "text",
+        "default": "Hello world",
+        "visibility": {
+          "controlling_field_path": "display_logo_or_headline",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "headline|both"
+        }
+      },
+      {
+        "id": "text_content.headline_level",
+        "name": "headline_level",
+        "label": "Headline level",
+        "help_text": "Use Heading 3 if there is a Heading 2 above.",
+        "type": "choice",
+        "display": "select",
+        "default": "h2",
+        "choices": [
+          [
+            "h2",
+            "Heading 2"
+          ],
+          [
+            "h3",
+            "Heading 3"
+          ],
+          [
+            "h4",
+            "Heading 4"
+          ],
+          [
+            "p",
+            "Not a heading"
+          ]
+        ],
+        "visibility": {
+          "controlling_field_path": "display_logo_or_headline",
+          "operator": "MATCHES_REGEX",
+          "controlling_value_regex": "headline|both"
+        }
+      },
+      {
+        "id": "65a896f2-2394-1045-826c-4c86fefb1e00",
+        "name": "paragraph_text",
+        "label": "Quote",
+        "help_text": "The quote. Bold, links and lists are kept.",
+        "type": "richtext",
+        "default": "<p>\"Add a short quote from a customer here, in their own words.\"</p>"
+      },
+      {
+        "id": "66295ad6-3c25-1bdf-ed4d-59487a255342",
+        "name": "title_text",
+        "label": "Name",
+        "help_text": "Name of the person. Leave empty to hide.",
+        "type": "text",
+        "default": "John Smith"
+      },
+      {
+        "id": "fcf9ef34-aad7-b551-001a-c976ce31eded",
+        "name": "subtitle_text",
+        "label": "Role",
+        "help_text": "Their role and company. Leave empty to hide.",
+        "type": "text",
+        "default": "CEO of a Company"
+      },
+      {
+        "id": "text_content.avatar",
+        "name": "avatar",
+        "label": "Photo",
+        "help_text": "Optional. A square photo works best.",
+        "type": "image",
+        "responsive": false,
+        "resizable": false,
+        "default": {
+          "size_type": "auto",
+          "src": "",
+          "alt": "",
+          "loading": "lazy"
+        }
+      }
+    ],
+    "tab": "CONTENT"
+  },
+  {
+    "id": "button",
+    "name": "button",
+    "label": "Button",
+    "type": "group",
+    "expanded": false,
+    "children": [
+      {
+        "id": "button.show",
+        "name": "show",
+        "label": "Show a button",
+        "help_text": "The button only shows with text and a link.",
+        "type": "boolean",
+        "display": "toggle",
+        "default": false
+      },
+      {
+        "id": "button.button_text",
+        "name": "button_text",
+        "label": "Button text",
+        "help_text": "1-3 words.",
+        "type": "text",
+        "default": "Read the story"
+      },
+      {
+        "id": "button.link",
+        "name": "link",
+        "label": "Button link",
+        "help_text": "Where the button goes.",
+        "type": "link",
+        "supported_types": [
+          "EXTERNAL",
+          "CONTENT",
+          "FILE",
+          "BLOG",
+          "CALL_TO_ACTION"
+        ],
+        "default": {
+          "url": {
+            "content_id": null,
+            "type": "EXTERNAL",
+            "href": ""
+          },
+          "open_in_new_tab": false,
+          "no_follow": false
+        }
+      }
+    ],
+    "tab": "CONTENT"
+  },
+  {
+    "id": "ba2a51aa-c02f-060d-5a9e-70894cc485e9",
     "name": "card_style",
     "label": "Card",
     "type": "group",
     "tab": "STYLE",
     "children": [
       {
-        "id": "card_style.card_layout",
+        "id": "f321aad3-9c2a-eaed-e004-da72874a0021",
         "name": "card_layout",
         "label": "Layout",
         "type": "group",
@@ -271,7 +216,7 @@
                 "id": "card_style.card_layout.arrangement.orientation",
                 "name": "orientation",
                 "label": "Layout",
-                "help_text": "Side by side stacks on narrow cards.",
+                "help_text": "Side by side stacks when the card is narrow.",
                 "type": "choice",
                 "display": "radio",
                 "default": "stacked",
@@ -309,7 +254,7 @@
                 "id": "card_style.card_layout.arrangement.width_mode",
                 "name": "width_mode",
                 "label": "Width",
-                "help_text": "Capped uses the maximum width below. Fill uses the full row.",
+                "help_text": "Capped uses the maximum width below. Fill uses the full column.",
                 "type": "choice",
                 "display": "radio",
                 "default": "contained",
@@ -339,14 +284,14 @@
             ]
           },
           {
-            "id": "card_style.card_layout.card_text_style",
+            "id": "462f47ec-1f61-dd03-1820-29864abd02df",
             "name": "card_text_style",
             "label": "Text colours",
             "type": "group",
             "tab": "STYLE",
             "children": [
               {
-                "id": "card_style.card_layout.card_text_style.headline_text_color",
+                "id": "d5c4be01-9ea9-359d-aa9c-9fa84de4d02c",
                 "name": "headline_text_color",
                 "label": "Headline",
                 "help_text": "At least 3:1 against the card.",
@@ -357,7 +302,7 @@
                 }
               },
               {
-                "id": "card_style.card_layout.card_text_style.card_title_text_color",
+                "id": "1b9def36-7111-9832-33e3-e9d4059fb985",
                 "name": "card_title_text_color",
                 "label": "Name",
                 "help_text": "At least 4.5:1 against the card.",
@@ -368,7 +313,7 @@
                 }
               },
               {
-                "id": "card_style.card_layout.card_text_style.card_subtitle_text_color",
+                "id": "1393ba18-e365-3241-da3c-65aa050990e2",
                 "name": "card_subtitle_text_color",
                 "label": "Role",
                 "help_text": "At least 4.5:1 against the card.",
@@ -381,14 +326,14 @@
             ]
           },
           {
-            "id": "card_style.card_layout.card_style",
+            "id": "a99b6a4a-4fb4-4a6d-fab0-95df9b8c6196",
             "name": "card_style",
             "label": "Card surface",
             "type": "group",
             "tab": "STYLE",
             "children": [
               {
-                "id": "card_style.card_layout.card_style.card_background_color",
+                "id": "3c2d2456-9941-953b-7d28-035ce0a8ae4d",
                 "name": "card_background_color",
                 "label": "Background",
                 "help_text": "Keep all text readable on it.",
@@ -399,7 +344,7 @@
                 }
               },
               {
-                "id": "card_style.card_layout.card_style.card_width",
+                "id": "b27e3003-001d-0b6c-159b-e01d0e5540ec",
                 "name": "card_width",
                 "label": "Maximum card width",
                 "help_text": "280-1600 px. Not used with Fill.",
@@ -414,7 +359,7 @@
                 "id": "card_style.card_layout.card_style.card_padding",
                 "name": "card_padding",
                 "label": "Inner padding",
-                "help_text": "8-80 px. Smaller on narrow cards.",
+                "help_text": "8-80 px. Smaller when the card is narrow.",
                 "type": "number",
                 "min": 8,
                 "max": 80,
@@ -481,7 +426,7 @@
         ]
       },
       {
-        "id": "card_style.hover_animation",
+        "id": "f31d647b-b70c-ecf3-7d53-0e48997b683c",
         "name": "hover_animation",
         "label": "Grow on hover",
         "help_text": "The card grows a little on hover. Off with reduced motion.",
@@ -509,14 +454,12 @@
     ]
   },
   {
-    "id": "button_style",
     "name": "button_style",
     "label": "Button",
     "type": "group",
     "tab": "STYLE",
     "children": [
       {
-        "id": "button_style.bg",
         "name": "bg",
         "label": "Background",
         "help_text": "At least 3:1 against the card.",
@@ -527,7 +470,6 @@
         }
       },
       {
-        "id": "button_style.text",
         "name": "text",
         "label": "Text",
         "help_text": "At least 4.5:1 against the button.",
@@ -538,7 +480,6 @@
         }
       },
       {
-        "id": "button_style.hover_bg",
         "name": "hover_bg",
         "label": "Hover background",
         "help_text": "Button colour on hover.",
@@ -549,7 +490,6 @@
         }
       },
       {
-        "id": "button_style.hover_text",
         "name": "hover_text",
         "label": "Hover text",
         "help_text": "At least 4.5:1 against the hover colour.",
@@ -560,7 +500,6 @@
         }
       },
       {
-        "id": "button_style.shadow_color",
         "name": "shadow_color",
         "label": "Shadow colour",
         "help_text": "The shadow under the button.",
@@ -571,7 +510,6 @@
         }
       },
       {
-        "id": "button_style.shadow_depth",
         "name": "shadow_depth",
         "label": "Shadow depth",
         "help_text": "0-12 px.",
@@ -583,7 +521,6 @@
         "default": 5
       },
       {
-        "id": "button_style.radius",
         "name": "radius",
         "label": "Corner radius",
         "help_text": "0-30 px.",
@@ -595,7 +532,6 @@
         "default": 8
       },
       {
-        "id": "button_style.size",
         "name": "size",
         "label": "Text size",
         "help_text": "11-20 px. Site buttons use 14 px.",
@@ -607,7 +543,6 @@
         "default": 15
       },
       {
-        "id": "button_style.focus_color",
         "name": "focus_color",
         "label": "Keyboard focus ring",
         "help_text": "Shows keyboard focus. At least 3:1 against the card.",
@@ -620,17 +555,15 @@
     ]
   },
   {
-    "id": "typography",
     "name": "typography",
     "label": "Type sizes",
     "type": "group",
     "tab": "STYLE",
     "children": [
       {
-        "id": "typography.headline_size",
         "name": "headline_size",
         "label": "Headline",
-        "help_text": "14-60 px. Smaller on narrow cards.",
+        "help_text": "14-60 px. Smaller when the card is narrow.",
         "type": "number",
         "min": 14,
         "max": 60,
@@ -639,7 +572,6 @@
         "default": 26
       },
       {
-        "id": "typography.title_size",
         "name": "title_size",
         "label": "Name",
         "help_text": "12-32 px.",
@@ -651,7 +583,6 @@
         "default": 18
       },
       {
-        "id": "typography.subtitle_size",
         "name": "subtitle_size",
         "label": "Role",
         "help_text": "10-24 px.",

@@ -2,7 +2,7 @@
    Field values arrive as custom properties on the root.
 
    1. Tokens  2. Base  3. Card  4. Logo and headline  5. Quote and person
-   6. Button  7. Narrow cards  8. More contrast  9. Forced colours */
+   6. Button  7. Narrow card  8. More contrast  9. Forced colours */
 
 
 /* ===== 1. Tokens ===== */
@@ -38,9 +38,7 @@
   /* Type and spacing */
   --qcm-font: var(--pb-font, "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif);
   --qcm-gap: 20px;
-  --qcm-row-gap: 28px; /* room for the shadow */
 
-  container: qcm / inline-size;
   display: block;
   isolation: isolate;
   inline-size: 100%;
@@ -53,7 +51,7 @@
 }
 
 
-/* ===== 2. Base: 1 card, 2 from 640px, 3 from 960px ===== */
+/* ===== 2. Base: capped and centred, or the full column ===== */
 
 .qcm.qcm {
   /* hidden always wins */
@@ -62,38 +60,14 @@
     display: none;
   }
 
-  .qcm__row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--qcm-row-gap);
-  }
-
-  .qcm__cell {
+  .qcm__frame {
     container: qcm-card / inline-size;
     display: flex;
-    flex: 0 1 100%;
-    min-inline-size: 0;
     max-inline-size: var(--qcm-max-width);
+    margin-inline: auto;
   }
 
-  &.qcm--fill .qcm__cell { max-inline-size: none; }
-
-  @container qcm (width >= 640px) {
-    &:is(.qcm--count-2, .qcm--count-3) .qcm__cell {
-      flex-basis: calc((100% - var(--qcm-row-gap)) / 2);
-    }
-  }
-
-  @container qcm (width >= 960px) {
-    &.qcm--count-3 .qcm__cell {
-      flex-basis: calc((100% - 2 * var(--qcm-row-gap)) / 3);
-    }
-  }
-
-  @container qcm (width <= 600px) {
-    .qcm__row { --qcm-row-gap: 22px; }
-  }
+  &.qcm--fill .qcm__frame { max-inline-size: none; }
 }
 
 
@@ -261,7 +235,7 @@
 }
 
 
-/* ===== 7. Narrow cards ===== */
+/* ===== 7. Narrow card ===== */
 
 .qcm.qcm {
   @container qcm-card (width <= 600px) {

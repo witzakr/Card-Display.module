@@ -1,5 +1,5 @@
 {#-
-  QCM: Quote card module, 1 to 3 cards.
+  QCM: Quote card module.
   1. Helpers  2. Parts  3. Settings  4. Markup
 -#}
 
@@ -46,7 +46,7 @@
 
 {#- ===== 2. Parts ===== -#}
 
-{#- one card -#}
+{#- the card -#}
 {% macro qcm_card(card, options) -%}
   {%- set txt = card.text_content or {} -%}
   {%- set btn = card.button or {} -%}
@@ -61,7 +61,7 @@
   {#- side by side only with a logo or headline -#}
   {%- set split = options.side and (has_logo or has_headline) -%}
 
-  <div class="qcm__cell">
+  <div class="qcm__frame">
     <div class="qcm__card{% if options.hover %} qcm__card--hover{% endif %}{% if split %} qcm__card--split{% endif %}">
 
       {% if has_logo or has_headline %}
@@ -102,7 +102,6 @@
 
 {#- ===== 3. Settings ===== -#}
 
-{% set cards = module.cards or [] %}
 {% set card_style = module.card_style or {} %}
 {% set layout = card_style.card_layout or {} %}
 {% set arrangement = layout.arrangement or {} %}
@@ -160,7 +159,7 @@
 {% if card_style.hover_scale is number %}{% do qcm_style.append("--qcm-hover-scale: " ~ card_style.hover_scale / 100) %}{% endif %}
 
 {#- modifiers on the root -#}
-{% set qcm_class = ["qcm", "pb", "qcm--count-" ~ cards|length] %}
+{% set qcm_class = ["qcm", "pb"] %}
 {% if options.side %}{% do qcm_class.append("qcm--side") %}{% endif %}
 {% if arrangement.align == "center" %}{% do qcm_class.append("qcm--center") %}{% endif %}
 {% if arrangement.width_mode == "fill" %}{% do qcm_class.append("qcm--fill") %}{% endif %}
@@ -168,11 +167,7 @@
 
 {#- ===== 4. Markup ===== -#}
 
-{% if cards %}
-  <div class="{{ qcm_class|join(' ') }}" id="{{ name }}-qcm"
-    {%- if qcm_style %} style="{{ qcm_style|join('; ')|escape_attr }}"{% endif %}>
-    <div class="qcm__row">
-      {% for card in cards %}{{ qcm_card(card, options) }}{% endfor %}
-    </div>
-  </div>
-{% endif %}
+<div class="{{ qcm_class|join(' ') }}" id="{{ name }}-qcm"
+  {%- if qcm_style %} style="{{ qcm_style|join('; ')|escape_attr }}"{% endif %}>
+  {{ qcm_card(module, options) }}
+</div>
