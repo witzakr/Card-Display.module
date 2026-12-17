@@ -35,6 +35,14 @@
   --qcm-button-radius: 8px;
   --qcm-button-offset: 5px;
 
+  /* Caps for narrow cards, set in section 7. A cap only shrinks a field's value */
+  --qcm-pad-cap: 999px;
+  --qcm-radius-cap: 999px;
+  --qcm-shadow-cap: 999px;
+  --qcm-avatar-cap: 999px;
+  --qcm-headline-cap: 999px;
+  --qcm-title-cap: 999px;
+
   /* Type and spacing */
   --qcm-font: var(--pb-font, "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif);
   --qcm-gap: 20px;
@@ -81,10 +89,10 @@
     align-items: flex-start;
     gap: var(--qcm-gap);
     inline-size: 100%;
-    padding: var(--qcm-pad);
-    border-radius: var(--qcm-radius);
+    padding: min(var(--qcm-pad), var(--qcm-pad-cap));
+    border-radius: min(var(--qcm-radius), var(--qcm-radius-cap));
     background: var(--qcm-card-bg);
-    box-shadow: 0 var(--qcm-shadow-depth) 0 0 var(--qcm-shadow-color);
+    box-shadow: 0 min(var(--qcm-shadow-depth), var(--qcm-shadow-cap)) 0 0 var(--qcm-shadow-color);
   }
 
   :is(.qcm__lede, .qcm__main) {
@@ -141,7 +149,7 @@
 
   .qcm__headline {
     color: var(--qcm-headline-color);
-    font-size: var(--qcm-headline-size);
+    font-size: min(var(--qcm-headline-size), var(--qcm-headline-cap));
     font-weight: 700;
     line-height: 1.2;
     text-wrap: balance;
@@ -180,8 +188,8 @@
 
   .qcm__avatar {
     flex: none;
-    inline-size: var(--qcm-avatar-size);
-    block-size: var(--qcm-avatar-size);
+    inline-size: min(var(--qcm-avatar-size), var(--qcm-avatar-cap));
+    block-size: min(var(--qcm-avatar-size), var(--qcm-avatar-cap));
     border-radius: 50%;
     object-fit: cover;
   }
@@ -194,7 +202,7 @@
 
   .qcm__name {
     color: var(--qcm-title-color);
-    font-size: var(--qcm-title-size);
+    font-size: min(var(--qcm-title-size), var(--qcm-title-cap));
     font-weight: 600;
     line-height: 1.3;
     overflow-wrap: break-word;
@@ -235,25 +243,25 @@
 }
 
 
-/* ===== 7. Narrow card ===== */
+/* ===== 7. Narrow card: caps, so sizes shrink but never grow past the fields ===== */
 
 .qcm.qcm {
   @container qcm-card (width <= 600px) {
     .qcm__card {
-      --qcm-pad: 24px;
       --qcm-gap: 16px;
-      --qcm-headline-size: 22px;
-      --qcm-title-size: 17px;
+      --qcm-pad-cap: 24px;
+      --qcm-headline-cap: 22px;
+      --qcm-title-cap: 17px;
     }
   }
 
   @container qcm-card (width <= 380px) {
     .qcm__card {
-      --qcm-pad: 18px;
-      --qcm-radius: 14px;
-      --qcm-shadow-depth: 6px;
-      --qcm-headline-size: 20px;
-      --qcm-avatar-size: 44px;
+      --qcm-pad-cap: 18px;
+      --qcm-radius-cap: 14px;
+      --qcm-shadow-cap: 6px;
+      --qcm-headline-cap: 20px;
+      --qcm-avatar-cap: 44px;
     }
   }
 }
