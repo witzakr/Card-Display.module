@@ -126,8 +126,8 @@
       {
         "id": "text_content.avatar",
         "name": "avatar",
-        "label": "Photo",
-        "help_text": "Optional. A square photo works best.",
+        "label": "Photo of the person (optional)",
+        "help_text": "Shows next to the name. A square photo works best.",
         "type": "image",
         "responsive": false,
         "resizable": false,
@@ -144,9 +144,9 @@
   {
     "id": "button",
     "name": "button",
-    "label": "Button",
+    "label": "Button (optional)",
     "type": "group",
-    "expanded": false,
+    "expanded": true,
     "children": [
       {
         "id": "button.show",
@@ -190,6 +190,17 @@
       }
     ],
     "tab": "CONTENT"
+  },
+  {
+    "default": true,
+    "display": "toggle",
+    "display_width": null,
+    "help_text": "Dashed outlines in the editor for an empty photo and button. Never shown on the live page.",
+    "label": "Show hints in the editor",
+    "locked": false,
+    "name": "editor_hints",
+    "required": false,
+    "type": "boolean"
   },
   {
     "id": "ba2a51aa-c02f-060d-5a9e-70894cc485e9",
@@ -462,7 +473,7 @@
       {
         "name": "bg",
         "label": "Background",
-        "help_text": "At least 3:1 against the card.",
+        "help_text": "Keep the button text readable on it.",
         "type": "color",
         "default": {
           "color": "#C3F73A",

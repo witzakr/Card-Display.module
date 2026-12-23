@@ -1,6 +1,6 @@
 {#-
   QCM: Quote card module.
-  1. Helpers  2. Parts  3. Settings  4. Markup
+  1. Helpers  2. Parts  3. Settings  4. Contrast check  5. Markup
 -#}
 
 {% require_head %}
@@ -44,6 +44,24 @@
 {%- endmacro %}
 
 
+{#- a colour field as "r,g,b": the CSS default when empty, mixed into the colour
+    under it when not fully opaque. For the contrast check (section 4) -#}
+{% macro qcm_rgb(field, fallback, under) -%}
+  {%- set colour = (field.color if field and field.color else fallback)|convert_rgb|split(",") -%}
+  {%- set base = under|split(",") -%}
+  {%- set alpha = field.opacity / 100 if field and field.opacity is number and field.opacity < 100 else 1 -%}
+  {%- for i in [0, 1, 2] -%}
+    {{- (colour[i]|trim|int * alpha + base[i]|trim|int * (1 - alpha))|round|int -}}{{- "," if not loop.last -}}
+  {%- endfor -%}
+{%- endmacro %}
+
+{#- relative luminance of an "r,g,b" colour; linear: the channel table in section 4 -#}
+{% macro qcm_luminance(rgb, linear) -%}
+  {%- set c = rgb|split(",") -%}
+  {{- 0.2126 * linear[c[0]|trim|int] + 0.7152 * linear[c[1]|trim|int] + 0.0722 * linear[c[2]|trim|int] -}}
+{%- endmacro %}
+
+
 {#- ===== 2. Parts ===== -#}
 
 {#- the card -#}
@@ -54,7 +72,8 @@
   {%- set top = card.display_logo_or_headline or "logo" -%}
   {%- set has_logo = top in ["logo", "both"] and logo and logo.src -%}
   {%- set has_headline = top in ["headline", "both"] and txt.headline_text -%}
-  {%- set has_person = txt.title_text or txt.subtitle_text or (txt.avatar and txt.avatar.src) -%}
+  {%- set has_photo = txt.avatar and txt.avatar.src -%}
+  {%- set has_person = txt.title_text or txt.subtitle_text or has_photo or options.hints -%}
   {#- a button needs text and a link -#}
   {%- set has_button = btn.show and btn.button_text and btn.link and btn.link.url and btn.link.url.href -%}
   {%- set headline_tag = txt.headline_level if txt.headline_level in ["h2", "h3", "h4", "p"] else "h2" -%}
@@ -78,8 +97,11 @@
         {% if has_person %}
           <figcaption class="qcm__person">
             {#- decorative, the name is read out -#}
-            {% if txt.avatar and txt.avatar.src %}
+            {% if has_photo %}
               <img class="qcm__avatar" src="{{ txt.avatar.src|escape_url }}" alt="" loading="lazy" decoding="async">
+            {% elif options.hints %}
+              {#- editor only: shows that a photo can be added -#}
+              <span class="qcm__hint qcm__hint--photo" aria-hidden="true">Add a photo</span>
             {% endif %}
             {% if txt.title_text or txt.subtitle_text %}
               <div class="qcm__byline">
@@ -93,6 +115,11 @@
 
       {% if has_button %}
         <a class="qcm__button pb-button" {{ qcm_link_attrs(btn.link) }}>{{ btn.button_text|escape_html }}</a>
+      {% elif options.hints %}
+        {#- editor only: shows that a button can be added, or what it still needs -#}
+        <span class="qcm__hint qcm__hint--button" aria-hidden="true">
+          {{- "Add a button" if not btn.show else "The button needs text and a link" -}}
+        </span>
       {% endif %}
 
     </div>
@@ -110,9 +137,15 @@
 {% set button_style = module.button_style or {} %}
 {% set type_sizes = module.typography or {} %}
 
+{% set qcm_editor = is_in_editor or is_in_page_editor or is_in_previewer or is_in_module_previewer %}
+
+{#- the dashed hints can be switched off; on when the setting is missing -#}
+{% set qcm_hints = qcm_editor and (module.editor_hints is not defined or module.editor_hints) %}
+
 {% set options = {
   "side": arrangement.orientation == "side",
-  "hover": card_style.hover_animation
+  "hover": card_style.hover_animation,
+  "hints": qcm_hints
 } %}
 
 {#- colour fields to custom properties -#}
@@ -165,9 +198,81 @@
 {% if arrangement.width_mode == "fill" %}{% do qcm_class.append("qcm--fill") %}{% endif %}
 
 
-{#- ===== 4. Markup ===== -#}
+{#- ===== 4. Contrast check: editor only, a note when a colour is too faint ===== -#}
+
+{% set qcm_notes = [] %}
+{% if qcm_editor %}
+
+  {#- sRGB channel 0-255 to linear light, for the WCAG luminance -#}
+  {% set qcm_linear = [
+  0, 0.000304, 0.000607, 0.000911, 0.001214, 0.001518, 0.001821, 0.002125, 0.002428, 0.002732, 0.003035, 0.003347, 0.003677, 0.004025, 0.004391, 0.004777,
+  0.005182, 0.005605, 0.006049, 0.006512, 0.006995, 0.007499, 0.008023, 0.008568, 0.009134, 0.009721, 0.01033, 0.01096, 0.011612, 0.012286, 0.012983, 0.013702,
+  0.014444, 0.015209, 0.015996, 0.016807, 0.017642, 0.0185, 0.019382, 0.020289, 0.021219, 0.022174, 0.023153, 0.024158, 0.025187, 0.026241, 0.027321, 0.028426,
+  0.029557, 0.030713, 0.031896, 0.033105, 0.03434, 0.035601, 0.036889, 0.038204, 0.039546, 0.040915, 0.042311, 0.043735, 0.045186, 0.046665, 0.048172, 0.049707,
+  0.051269, 0.052861, 0.05448, 0.056128, 0.057805, 0.059511, 0.061246, 0.06301, 0.064803, 0.066626, 0.068478, 0.07036, 0.072272, 0.074214, 0.076185, 0.078187,
+  0.08022, 0.082283, 0.084376, 0.0865, 0.088656, 0.090842, 0.093059, 0.095307, 0.097587, 0.099899, 0.102242, 0.104616, 0.107023, 0.109462, 0.111932, 0.114435,
+  0.116971, 0.119538, 0.122139, 0.124772, 0.127438, 0.130136, 0.132868, 0.135633, 0.138432, 0.141263, 0.144128, 0.147027, 0.14996, 0.152926, 0.155926, 0.158961,
+  0.162029, 0.165132, 0.168269, 0.171441, 0.174647, 0.177888, 0.181164, 0.184475, 0.187821, 0.191202, 0.194618, 0.198069, 0.201556, 0.205079, 0.208637, 0.212231,
+  0.215861, 0.219526, 0.223228, 0.226966, 0.23074, 0.234551, 0.238398, 0.242281, 0.246201, 0.250158, 0.254152, 0.258183, 0.262251, 0.266356, 0.270498, 0.274677,
+  0.278894, 0.283149, 0.287441, 0.291771, 0.296138, 0.300544, 0.304987, 0.309469, 0.313989, 0.318547, 0.323143, 0.327778, 0.332452, 0.337164, 0.341914, 0.346704,
+  0.351533, 0.3564, 0.361307, 0.366253, 0.371238, 0.376262, 0.381326, 0.386429, 0.391572, 0.396755, 0.401978, 0.40724, 0.412543, 0.417885, 0.423268, 0.42869,
+  0.434154, 0.439657, 0.445201, 0.450786, 0.456411, 0.462077, 0.467784, 0.473531, 0.47932, 0.48515, 0.491021, 0.496933, 0.502886, 0.508881, 0.514918, 0.520996,
+  0.527115, 0.533276, 0.539479, 0.545724, 0.552011, 0.55834, 0.564712, 0.571125, 0.57758, 0.584078, 0.590619, 0.597202, 0.603827, 0.610496, 0.617207, 0.62396,
+  0.630757, 0.637597, 0.64448, 0.651406, 0.658375, 0.665387, 0.672443, 0.679542, 0.686685, 0.693872, 0.701102, 0.708376, 0.715694, 0.723055, 0.730461, 0.73791,
+  0.745404, 0.752942, 0.760525, 0.768151, 0.775822, 0.783538, 0.791298, 0.799103, 0.806952, 0.814847, 0.822786, 0.83077, 0.838799, 0.846873, 0.854993, 0.863157,
+  0.871367, 0.879622, 0.887923, 0.896269, 0.904661, 0.913099, 0.921582, 0.930111, 0.938686, 0.947307, 0.955973, 0.964686, 0.973445, 0.982251, 0.991102, 1
+] %}
+
+  {#- the card on a white page, then the button on the card -#}
+  {% set card_rgb = qcm_rgb(surface.card_background_color, "#FFFFFF", "255,255,255")|trim %}
+  {% set button_rgb = qcm_rgb(button_style.bg, "#C3F73A", card_rgb)|trim %}
+  {% set hover_rgb = qcm_rgb(button_style.hover_bg, "#35B28D", card_rgb)|trim %}
+
+  {% set card_button = module.button or {} %}
+  {% set card_text = module.text_content or {} %}
+  {% set shows_button = card_button.show and card_button.button_text %}
+  {% set shows_headline = module.display_logo_or_headline in ["headline", "both"] and card_text.headline_text %}
+
+  {#- what is checked: label, colour, background, the minimum, and whether it shows.
+      Not the button against the card: its text already names it (WCAG 1.4.11) -#}
+  {% set qcm_checks = [
+    ["Headline text", qcm_rgb(text_colours.headline_text_color, "#1A1A1A", card_rgb), card_rgb, 3, shows_headline],
+    ["Quote text", qcm_rgb({}, "#111111", card_rgb), card_rgb, 4.5, card_text.paragraph_text],
+    ["Name text", qcm_rgb(text_colours.card_title_text_color, "#1A1A1A", card_rgb), card_rgb, 4.5, card_text.title_text],
+    ["Role text", qcm_rgb(text_colours.card_subtitle_text_color, "#6F6F6F", card_rgb), card_rgb, 4.5, card_text.subtitle_text],
+    ["Button text", qcm_rgb(button_style.text, "#101913", button_rgb), button_rgb, 4.5, shows_button],
+    ["Button hover text", qcm_rgb(button_style.hover_text, "#111111", hover_rgb), hover_rgb, 4.5, shows_button],
+    ["Keyboard focus ring", qcm_rgb(button_style.focus_color, "#1D624D", card_rgb), card_rgb, 3, shows_button]
+  ] %}
+
+  {% for check in qcm_checks %}{% if check[4] %}
+    {% set a = qcm_luminance(check[1]|trim, qcm_linear)|float %}
+    {% set b = qcm_luminance(check[2]|trim, qcm_linear)|float %}
+    {% set ratio = ((a if a > b else b) + 0.05) / ((b if a > b else a) + 0.05) %}
+    {#- rounded down, so 4.46 never shows as 4.5 -#}
+    {% set shown = (ratio * 10)|int / 10 %}
+    {% if ratio < check[3] %}
+      {% set against = "the button" if check[0] in ["Button text", "Button hover text"] else "the card" %}
+      {% do qcm_notes.append(check[0] ~ " is " ~ shown ~ ":1 against " ~ against ~ ", aim for " ~ check[3] ~ ":1.") %}
+    {% endif %}
+  {% endif %}{% endfor %}
+{% endif %}
+
+
+{#- ===== 5. Markup ===== -#}
 
 <div class="{{ qcm_class|join(' ') }}" id="{{ name }}-qcm"
   {%- if qcm_style %} style="{{ qcm_style|join('; ')|escape_attr }}"{% endif %}>
+
+  {#- editor only: faint colours, named -#}
+  {% if qcm_notes %}
+    <div class="qcm__notes" role="note">
+      <p class="qcm__notes-title">Contrast check, only shown in the editor</p>
+      <ul class="qcm__notes-list">
+        {% for note in qcm_notes %}<li>{{ note|escape_html }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
   {{ qcm_card(module, options) }}
 </div>
